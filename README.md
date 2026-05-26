@@ -15,3 +15,4 @@ The pairing database includes classic combinations like Cabernet Sauvignon with 
 Whether you're a wine novice looking for reliable guidance or an enthusiast wanting to explore new combinations, Wine Pairing Guide provides a solid foundation for food and wine pairing. The alternative suggestions encourage experimentation while the detailed notes help you understand what to look for in each pairing.
 
 Perfect for home cooks, dinner party hosts, wine shop customers, and anyone who wants to enhance their dining experience with thoughtful wine selections. No wine expertise required, just a curiosity about what makes food and wine work together.
+<!-- v2 -->
