@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wine Pairing Guide</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Palatino', 'Georgia', serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #2d2d2d; min-height: 100vh; padding: 20px; }
+    .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); padding: 40px; }
+    h1 { font-size: 2.8em; margin-bottom: 10px; color: #764ba2; text-align: center; }
+    .tagline { text-align: center; font-size: 1.1em; color: #666; margin-bottom: 40px; font-style: italic; }
+    .input-section { margin-bottom: 30px; }
+    label { display: block; font-weight: bold; margin-bottom: 8px; color: #764ba2; font-size: 1.1em; }
+    select, input { width: 100%; padding: 12px; font-size: 16px; border: 2px solid #ddd; border-radius: 6px; background: white; }
+    select:focus, input:focus { outline: none; border-color: #764ba2; }
+    button { width: 100%; background: #764ba2; color: white; border: none; padding: 15px; font-size: 18px; font-weight: bold; border-radius: 6px; cursor: pointer; margin: 20px 0; }
+    button:hover { background: #667eea; }
+    .result { background: #f8f8f8; border-left: 4px solid #764ba2; padding: 20px; border-radius: 6px; margin-top: 20px; display: none; }
+    .result.show { display: block; }
+    .wine-name { font-size: 1.8em; font-weight: bold; color: #764ba2; margin-bottom: 10px; }
+    .wine-type { font-size: 1.2em; color: #666; margin-bottom: 15px; }
+    .pairing-notes { line-height: 1.8; margin-bottom: 15px; }
+    .alternatives { background: white; padding: 15px; border-radius: 6px; margin-top: 15px; }
+    .alternatives h3 { color: #764ba2; margin-bottom: 10px; font-size: 1.2em; }
+    .alt-list { list-style: none; }
+    .alt-list li { padding: 5px 0; color: #555; }
+    .alt-list li:before { content: "🍷 "; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🍷 Wine Pairing Guide</h1>
+    <p class="tagline">Find the perfect wine for your meal</p>
+    
+    <div class="input-section">
+      <label for="dish">What are you eating?</label>
+      <select id="dish">
+        <option value="">Select a dish type...</option>
+        <option value="red-meat">Red Meat (Steak, Lamb, Beef)</option>
+        <option value="white-meat">White Meat (Chicken, Pork, Turkey)</option>
+        <option value="fish">Fish & Seafood</option>
+        <option value="pasta-red">Pasta with Red Sauce</option>
+        <option value="pasta-white">Pasta with Cream Sauce</option>
+        <option value="cheese">Cheese Platter</option>
+        <option value="spicy">Spicy Food</option>
+        <option value="dessert">Dessert</option>
+        <option value="salad">Salad & Vegetables</option>
+      </select>
+    </div>
+    
+    <div class="input-section">
+      <label for="preference">Wine Preference</label>
+      <select id="preference">
+        <option value="any">No Preference</option>
+        <option value="red">Red Wine Only</option>
+        <option value="white">White Wine Only</option>
+        <option value="sparkling">Sparkling Wine</option>
+      </select>
+    </div>
+    
+    <button onclick="getPairing()">Get Wine Pairing</button>
+    
+    <div id="result" class="result">
+      <div class="wine-name" id="wineName"></div>
+      <div class="wine-type" id="wineType"></div>
+      <div class="pairing-notes" id="pairingNotes"></div>
+      <div class="alternatives">
+        <h3>Alternative Pairings</h3>
+        <ul class="alt-list" id="alternatives"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const pairings = {
+      'red-meat': {
+        primary: { name: 'Cabernet Sauvignon', type: 'Full-bodied Red', notes: 'The bold tannins and dark fruit flavors of Cabernet Sauvignon complement the rich, savory flavors of red meat. The wine\'s structure cuts through the fat while enhancing the meat\'s umami notes.' },
+        alternatives: ['Malbec', 'Syrah/Shiraz', 'Bordeaux Blend', 'Barolo']
+      },
+      'white-meat': {
+        primary: { name: 'Chardonnay', type: 'Medium-bodied White', notes: 'A lightly oaked Chardonnay provides enough body to match white meat without overwhelming its delicate flavors. The wine\'s buttery notes complement roasted or grilled preparations beautifully.' },
+        alternatives: ['Pinot Grigio', 'Viognier', 'White Burgundy', 'Sauvignon Blanc']
+      },
+      'fish': {
+        primary: { name: 'Sauvignon Blanc', type: 'Crisp White', notes: 'The bright acidity and citrus notes of Sauvignon Blanc enhance the delicate flavors of fish and seafood. Its clean finish prevents the pairing from feeling heavy.' },
+        alternatives: ['Pinot Grigio', 'Albariño', 'Chablis', 'Vermentino']
+      },
+      'pasta-red': {
+        primary: { name: 'Chianti', type: 'Medium-bodied Red', notes: 'Chianti\'s high acidity and cherry notes are a classic match for tomato-based sauces. The wine\'s tannins balance the acidity of the tomatoes while complementing herbs like basil and oregano.' },
+        alternatives: ['Sangiovese', 'Barbera', 'Montepulciano', 'Valpolicella']
+      },
+      'pasta-white': {
+        primary: { name: 'Pinot Grigio', type: 'Light White', notes: 'The crisp, clean profile of Pinot Grigio cuts through cream sauces without competing with their richness. Its subtle fruit notes add brightness to the dish.' },
+        alternatives: ['Soave', 'Verdicchio', 'Gavi', 'Orvieto']
+      },
+      'cheese': {
+        primary: { name: 'Port', type: 'Fortified Red', notes: 'Port\'s sweetness and complexity make it an ideal companion for cheese, especially aged varieties. The wine\'s richness matches the intensity of strong cheeses while its sweetness balances saltiness.' },
+        alternatives: ['Sauternes', 'Sherry', 'Madeira', 'Late Harvest Riesling']
+      },
+      'spicy': {
+        primary: { name: 'Riesling (Off-Dry)', type: 'Aromatic White', notes: 'The slight sweetness of off-dry Riesling tames spicy heat while its acidity refreshes the palate. The wine\'s fruit-forward character complements complex spice profiles.' },
+        alternatives: ['Gewürztraminer', 'Moscato', 'Prosecco', 'Rosé']
+      },
+      'dessert': {
+        primary: { name: 'Moscato d\'Asti', type: 'Sweet Sparkling', notes: 'Moscato\'s gentle sweetness and low alcohol make it perfect for dessert. Its effervescence cleanses the palate while its peach and honey notes complement fruit-based and creamy desserts.' },
+        alternatives: ['Sauternes', 'Ice Wine', 'Vin Santo', 'Tawny Port']
+      },
+      'salad': {
+        primary: { name: 'Sauvignon Blanc', type: 'Crisp White', notes: 'Sauvignon Blanc\'s herbaceous notes and bright acidity mirror the fresh flavors of salad greens and vegetables. The wine\'s citrus character complements vinaigrette dressings.' },
+        alternatives: ['Vermentino', 'Grüner Veltliner', 'Albariño', 'Vinho Verde']
+      }
+    };
+
+    function getPairing() {
+      const dish = document.getElementById('dish').value;
+      const preference = document.getElementById('preference').value;
+      
+      if (!dish) {
+        alert('Please select a dish type!');
+        return;
+      }
+      
+      let pairing = pairings[dish];
+      
+      // Adjust for preference
+      if (preference === 'red' && dish === 'fish') {
+        pairing = {
+          primary: { name: 'Pinot Noir', type: 'Light Red', notes: 'While white wine is traditional with fish, a light-bodied Pinot Noir with low tannins can work beautifully, especially with richer fish like salmon or tuna.' },
+          alternatives: ['Beaujolais', 'Gamay', 'Light Chianti']
+        };
+      } else if (preference === 'white' && dish === 'red-meat') {
+        pairing = {
+          primary: { name: 'Full-bodied Chardonnay', type: 'Rich White', notes: 'A heavily oaked, full-bodied Chardonnay can stand up to red meat, especially when the meat is prepared with cream sauces or butter.' },
+          alternatives: ['White Burgundy', 'Viognier', 'Roussanne']
+        };
+      } else if (preference === 'sparkling') {
+        pairing = {
+          primary: { name: 'Champagne', type: 'Sparkling Wine', notes: 'Champagne is incredibly versatile and pairs with almost anything. Its acidity and effervescence cleanse the palate and complement a wide range of flavors.' },
+          alternatives: ['Prosecco', 'Cava', 'Crémant', 'Franciacorta']
+        };
+      }
+      
+      document.getElementById('wineName').textContent = pairing.primary.name;
+      document.getElementById('wineType').textContent = pairing.primary.type;
+      document.getElementById('pairingNotes').textContent = pairing.primary.notes;
+      
+      const altList = document.getElementById('alternatives');
+      altList.innerHTML = '';
+      pairing.alternatives.forEach(alt => {
+        const li = document.createElement('li');
+        li.textContent = alt;
+        altList.appendChild(li);
+      });
+      
+      document.getElementById('result').classList.add('show');
+      document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  </script>
+</body>
+</html>
