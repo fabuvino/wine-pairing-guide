@@ -9,3 +9,4 @@ Contributions welcome! Areas for improvement:
 - Mobile UI improvements
 
 Submit pull requests or open issues for discussion.
+<!-- contributing -->
